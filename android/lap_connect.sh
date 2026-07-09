@@ -1,7 +1,7 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
 # Cấu hình
-HOSTS=("127.0.0.1" "127.0.0.1")  # Thay bằng IP LAN và IP WiFi của máy 1, hoặc hostname nếu có
+HOSTS=("${LAP_HOST:?Set LAP_HOST}")  # Thay bằng IP LAN và IP WiFi của máy 1, hoặc hostname nếu có
 USER="user"  # Tên user SSH trên máy 1
 PORT=22
 INTERVAL=30  # Thời gian thử lại (giây)

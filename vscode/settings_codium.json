@@ -89,7 +89,7 @@
                 "settings": {
                     "fontStyle": "italic"
                 },
-            }
+            },
         ],
     },
     "workbench.colorCustomizations": {
@@ -100,11 +100,6 @@
         "editorBracketHighlight.foreground5": "#ff78ff",
         "editorBracketHighlight.foreground6": "#ffffff",
     },
-    "http.proxy": "http://127.0.0.1:3333/",
-    "http.noProxy": [
-        "127.0.0.1/8",
-        "127.0.0.1/8"
-    ],
     "files.exclude": {
         "**/.git": false,
     },
