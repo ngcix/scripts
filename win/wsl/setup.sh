@@ -61,7 +61,7 @@ echo $gateway_ip
 
 export http_proxy=http://$gateway_ip:9999
 export https_proxy=http://$gateway_ip:9999
-export no_proxy="localhost,127.0.0.1,127.0.0.1/16"
+export no_proxy="localhost,127.0.0.1"
 
 
 ### connect Xvfb 
