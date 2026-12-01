@@ -1,6 +1,9 @@
+```sh
 starship
 fastfetch
-yazi
+yazi        # file browser
+nwg-look    # theme
+```
 
 ## proxy for fish in config file
 set -gx http_proxy socks5h://localhost:9999
@@ -23,4 +26,4 @@ yay -S p4
 yay -S p4v
 
 sudo pacman -S --needed nss libxi libxrender libxrandr libxcursor libxkbfile
-sudo pacman -S --needed mesa lib32-mesa vulkan-swrast
+<!-- sudo pacman -S --needed mesa lib32-mesa vulkan-swrast -->
