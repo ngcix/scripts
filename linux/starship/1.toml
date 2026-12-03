@@ -10,7 +10,7 @@ add_newline = false
 # $directory $fill $git_branch $cmd_duration
 #  $character"""
 format = """
- $username$hostname $cmd_duration $directory$git_branch$package
+ ${custom.ssh}$os$username$hostname $cmd_duration $directory$git_branch$package
   $character"""
 
 [fill]
@@ -34,6 +34,17 @@ style_root = "red bold"
 format = "[](bold fg:13)[$user]($style)"
 disabled = false
 show_always = true
+
+[custom.ssh]
+when = 'test -n "$SSH_CONNECTION"'
+symbol = ""
+style = "bold bg:12"
+format = "[](bold fg:12)[$symbol$output]($style)[](bold fg:12)"
+
+[os]
+format = "[](bold fg:14)[$symbol]($style)[](bold fg:14)"
+style = "fg:235"
+disabled = false
 
 [hostname]
 ssh_only = false
