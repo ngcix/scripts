@@ -25,6 +25,7 @@ error_symbol = "[ ](bold fg:9)"
 
 # Disable the package module, hiding it from the prompt completely
 [package]
+format =  "[](bold fg:9)[$symbol$version](bg:9 fg:235)[](bold fg:9)"
 disabled = false
 
 [username]
@@ -45,7 +46,7 @@ style = "bg:26"
 symbol = "󰘬"
 truncation_length = 12
 truncation_symbol = ""
-format = " 󰜥 [](bold fg:11)[$symbol $branch(:$remote_branch)](fg:235 bg:11)[ ](bold fg:11)"
+format = " 󰜥 [](bold fg:14)[$symbol $branch(:$remote_branch)](fg:235 bg:14)[ ](bold fg:14)"
 
 [git_commit]
 commit_hash_length = 4
@@ -103,4 +104,4 @@ format = '[](bold fg:10)[󰉋 → $path]($style)[](bold fg:10)'
 [cmd_duration]
 min_time = 0
 show_milliseconds = true
-format = '[](bold fg:14)[󰪢 $duration](bold bg:14 fg:235)[](bold fg:14)'
+format = '[](bold fg:11)[󰪢 $duration](bold bg:11 fg:235)[](bold fg:11)'
