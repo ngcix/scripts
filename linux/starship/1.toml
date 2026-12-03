@@ -46,7 +46,7 @@ style = "bg:26"
 symbol = "󰘬"
 truncation_length = 12
 truncation_symbol = ""
-format = " 󰜥 [](bold fg:14)[$symbol $branch(:$remote_branch)](fg:235 bg:14)[ ](bold fg:14)"
+format = " 󰜥 [](bold fg:9)[$symbol $branch(:$remote_branch)](fg:235 bg:9)[ ](bold fg:9)"
 
 [git_commit]
 commit_hash_length = 4
