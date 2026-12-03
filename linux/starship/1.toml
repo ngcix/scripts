@@ -10,7 +10,7 @@ add_newline = false
 # $directory $fill $git_branch $cmd_duration
 #  $character"""
 format = """
- ${custom.ssh}$os$username$hostname $cmd_duration $directory$git_branch$package
+${custom.ssh}$os$username$hostname $cmd_duration $directory$git_branch$package
   $character"""
 
 [fill]
@@ -21,25 +21,25 @@ style = 'fg:220'
 # Replace the "❯" symbol in the prompt with "➜"
 [character]                            # The name of the module we are configuring is "character"
 success_symbol = "[ ](bold fg:15)"
-error_symbol = "[ ](bold fg:9)"
+error_symbol = "[ ](bold fg:210)"
 
 # Disable the package module, hiding it from the prompt completely
 [package]
-format =  "[](bold fg:12)[$symbol$version](bg:12 fg:235)[](bold fg:12)"
+format =  "[](bold fg:79)[$symbol$version](bg:79 fg:235)[](bold fg:79)"
 disabled = false
 
 [username]
-style_user = "bold bg:13 fg:235"
+style_user = "bold bg:225 fg:235"
 style_root = "red bold"
-format = "[](bold fg:13)[$user]($style)"
+format = "[](bold fg:225)[$user]($style)"
 disabled = false
 show_always = true
 
 [custom.ssh]
 when = 'test -n "$SSH_CONNECTION"'
 symbol = ""
-style = "bold bg:12"
-format = "[](bold fg:12)[$symbol$output]($style)[](bold fg:12)"
+style = "bold bg:75"
+format = "[](bold fg:75)[$symbol$output]($style)[](bold fg:75)"
 
 [os]
 format = "[](bold fg:14)[$symbol]($style)[](bold fg:14)"
@@ -48,7 +48,7 @@ disabled = false
 
 [hostname]
 ssh_only = false
-format =  "[•$hostname](bg:13 bold fg:235)[](bold fg:13)"
+format =  "[•$hostname](bg:225 bold fg:235)[](bold fg:225)"
 trim_at = ".companyname.com"
 disabled = false
 
@@ -57,7 +57,7 @@ style = "bg:26"
 symbol = "󰘬"
 truncation_length = 12
 truncation_symbol = ""
-format = " 󰜥 [](bold fg:9)[$symbol $branch(:$remote_branch)](fg:235 bg:9)[ ](bold fg:9)"
+format = " 󰜥 [](bold fg:210)[$symbol $branch(:$remote_branch)](fg:235 bg:210)[ ](bold fg:210)"
 
 [git_commit]
 commit_hash_length = 4
@@ -97,10 +97,10 @@ time_format = "%T"
 [directory]
 home_symbol = " "
 read_only = "  "
-style = "bg:10 fg:235"
+style = "bg:84 fg:235"
 truncation_length = 2
 truncation_symbol = ".../"
-format = '[](bold fg:10)[󰉋 → $path]($style)[](bold fg:10)'
+format = '[](bold fg:84)[󰉋 → $path]($style)[](bold fg:84)'
 
 
 [directory.substitutions]
@@ -115,4 +115,4 @@ format = '[](bold fg:10)[󰉋 → $path]($style)[](bold fg:10)'
 [cmd_duration]
 min_time = 0
 show_milliseconds = true
-format = '[](bold fg:11)[󰪢 $duration](bold bg:11 fg:235)[](bold fg:11)'
+format = '[](bold fg:228)[󰪢 $duration](bold bg:228 fg:235)[](bold fg:228)'
