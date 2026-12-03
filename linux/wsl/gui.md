@@ -2,7 +2,7 @@
 dbus[10973]: Unable to set up transient service directory: XDG_RUNTIME_DIR "/mnt/wslg/runtime-dir" can be written by others (mode 040777)
 
 
-```
+```sh
 # Sửa lỗi XDG_RUNTIME_DIR cho D-Bus và ứng dụng GUI
 export USER_RUNTIME_DIR="/tmp/runtime-$USER"
 
@@ -14,7 +14,7 @@ fi
 export XDG_RUNTIME_DIR="$USER_RUNTIME_DIR"
 ```
 
-```
+```sh
 # Link Wayland socket từ WSLg vào thư mục runtime mới
 if [ -S "/mnt/wslg/runtime-dir/wayland-0" ] && [ ! -S "$XDG_RUNTIME_DIR/wayland-0" ]; then
     ln -sf /mnt/wslg/runtime-dir/wayland-0 $XDG_RUNTIME_DIR/wayland-0

@@ -1,0 +1,26 @@
+# Settings apply across all Linux distros running on WSL 2
+[wsl2]
+kernel=d:\\WSL\\bzImage
+kernelModules=d:\\WSL\\modules.vhdx
+
+networkingMode=Mirrored
+dnsProxy=false
+swap=17179869184
+memory=17179869184
+processors=12
+
+guiApplications=true
+gpuSupport = true
+
+# systemDistro=D:\\WSL\\system.vhd
+# darkMode=true
+
+[experimental]
+# sparseVhd=true
+hostAddressLoopback=true
+
+# [core]
+# xwayland=true
+
+# [shell]
+# client-side-decoration=true
