@@ -1,0 +1,230 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "source": "arch",
+    "type": "builtin",
+    "height": 15,
+    "width": 30,
+    "position": "right",
+    "padding": {
+      "top": 5,
+      "left": 5,
+    },
+  },
+  "display": {
+    "separator": " • ",
+    "color": { "keys": "95", "separator": "90" },
+    "percent": { "type": 3, "green": 60, "yellow": 85 },
+    "bar": {
+      "width": 36,
+      "char": { "elapsed": "\uee04", "total": "\uee01" },
+      "border": {
+        "left": "\uee00", // đầu trái rỗng
+        "leftElapsed": "\uee03", // đầu trái đầy
+        "right": "\uee02", // đầu phải rỗng
+        "rightElapsed": "\uee05", // đầu phải đầy
+      },
+    },
+  },
+  "modules": [
+    {
+      "type": "colors",
+      "paddingLeft": 48,
+      "symbol": "circle",
+    },
+    {
+      "type": "custom",
+      "format": "\u001b[32m┌───────────────────────────Hardware───────────────────────────┐",
+      "keyColor": "green",
+    },
+    {
+      "type": "host",
+      "key": "\u001b[s\u001b[63C\u001b[32m│\u001b[u├󰌢 \u001b[1mPC    \u001b[22m",
+      "keyColor": "green",
+    },
+    {
+      "type": "cpu",
+      "key": "\u001b[s\u001b[63C\u001b[32m│\u001b[u├󰻠 \u001b[1mCPU   \u001b[22m",
+      "keyColor": "green",
+    },
+    {
+      "type": "gpu",
+      "key": "\u001b[s\u001b[63C\u001b[32m│\u001b[u├󰍹 \u001b[1mGPU   \u001b[22m",
+      "keyColor": "green",
+    },
+    {
+      "type": "memory",
+      "key": "\u001b[s\u001b[63C\u001b[32m│\u001b[u├󰑭 \u001b[1mRAM   \u001b[22m",
+      "keyColor": "green",
+      "format": "{used} / {total} ({percentage})",
+    },
+    {
+      "type": "memory",
+      "key": "\u001b[s\u001b[63C\u001b[32m│\u001b[u│     ",
+      "keyColor": "green",
+      "format": "\u001b[3D     {percentage-bar}",
+    },
+    {
+      "type": "custom",
+      "format": "\u001b[32m└──────────────────────────────────────────────────────────────┘",
+    },
+    "break",
+    {
+      "type": "custom",
+      "format": "\u001b[33m┌───────────────────────────Software───────────────────────────┐",
+    },
+    {
+      "type": "os",
+      "key": "\u001b[s\u001b[63C\u001b[33m│\u001b[u├󰣇 \u001b[1mOS    \u001b[22m",
+      "keyColor": "yellow",
+    },
+    {
+      "type": "kernel",
+      "key": "\u001b[s\u001b[63C\u001b[33m│\u001b[u├󰌽 \u001b[1mKernel\u001b[22m",
+      "keyColor": "yellow",
+    },
+    {
+      "type": "bios",
+      "key": "\u001b[s\u001b[63C\u001b[33m│\u001b[u├󰖡 \u001b[1mBIOS  \u001b[22m",
+      "keyColor": "yellow",
+    },
+    {
+      "type": "packages",
+      "key": "\u001b[s\u001b[63C\u001b[33m│\u001b[u├󰏗 \u001b[1mPkgs  \u001b[22m",
+      "keyColor": "yellow",
+    },
+    {
+      "type": "shell",
+      "key": "\u001b[s\u001b[63C\u001b[33m│\u001b[u├󰞷 \u001b[1mShell \u001b[22m",
+      "keyColor": "yellow",
+    },
+    {
+      "type": "custom",
+      "format": "\u001b[33m└──────────────────────────────────────────────────────────────┘",
+    },
+    "break",
+    {
+      "type": "custom",
+      "format": "\u001b[34m┌───────────────────────────Desktop────────────────────────────┐",
+    },
+    {
+      "type": "de",
+      "key": "\u001b[s\u001b[63C\u001b[34m│\u001b[u├󰧨 \u001b[1mDE    \u001b[22m",
+      "keyColor": "blue",
+    },
+    {
+      "type": "lm",
+      "key": "\u001b[s\u001b[63C\u001b[34m│\u001b[u├󰍁 \u001b[1mLM    \u001b[22m",
+      "keyColor": "blue",
+    },
+    {
+      "type": "wm",
+      "key": "\u001b[s\u001b[63C\u001b[34m│\u001b[u├󱂬 \u001b[1mWM    \u001b[22m",
+      "keyColor": "blue",
+    },
+    {
+      "type": "wmtheme",
+      "key": "\u001b[s\u001b[63C\u001b[34m│\u001b[u├󰉦 \u001b[1mTheme \u001b[22m",
+      "keyColor": "blue",
+    },
+    {
+      "type": "terminal",
+      "key": "\u001b[s\u001b[63C\u001b[34m│\u001b[u├󰆍 \u001b[1mTerm  \u001b[22m",
+      "keyColor": "blue",
+    },
+    {
+      "type": "custom",
+      "format": "\u001b[34m└──────────────────────────────────────────────────────────────┘",
+    },
+    "break",
+        {
+      "type": "custom",
+      "format": "\u001b[31m┌────────────────────────────Disks─────────────────────────────┐",
+    },
+    {
+      "type": "disk",
+      "folders": "/",
+      "key": "\u001b[s\u001b[63C\u001b[31m│\u001b[u├󰋊 \u001b[1mRoot \u001b[22m",
+      "keyColor": "red",
+      "format": "{size-used} / {size-total} ({size-percentage}) [{filesystem}]",
+    },
+    {
+      "type": "disk",
+      "folders": "/",
+      "key": "\u001b[s\u001b[63C\u001b[31m│\u001b[u│     \t",
+      "keyColor": "red",
+      "format": "\u001b[3D   {size-percentage-bar}",
+    },
+    {
+      "type": "disk",
+      "folders": "/mnt/c",
+      "key": "\u001b[s\u001b[63C\u001b[31m│\u001b[u├󰋊 \u001b[1mHDD  \u001b[22m",
+      "keyColor": "red",
+      "format": "{size-used} / {size-total} ({size-percentage}) [{filesystem}]",
+    },
+    {
+      "type": "disk",
+      "folders": "/mnt/c",
+      "key": "\u001b[s\u001b[63C\u001b[31m│\u001b[u│     \t",
+      "keyColor": "red",
+      "format": "\u001b[3D   {size-percentage-bar}",
+    },
+    {
+      "type": "disk",
+      "folders": "/mnt/d",
+      "key": "\u001b[s\u001b[63C\u001b[31m│\u001b[u├󰋊 \u001b[1mHDD  \u001b[22m",
+      "keyColor": "red",
+      "format": "{size-used} / {size-total} ({size-percentage}) [{filesystem}]",
+    },
+    {
+      "type": "disk",
+      "folders": "/mnt/d",
+      "key": "\u001b[s\u001b[63C\u001b[31m│\u001b[u│     \t",
+      "keyColor": "red",
+      "format": "\u001b[3D   {size-percentage-bar}",
+    },
+    {
+      "type": "disk",
+      "folders": "/mnt/w",
+      "key": "\u001b[s\u001b[63C\u001b[31m│\u001b[u├󰋊 \u001b[1mHDD  \u001b[22m",
+      "keyColor": "red",
+      "format": "{size-used} / {size-total} ({size-percentage}) [{filesystem}]",
+    },
+    {
+      "type": "disk",
+      "folders": "/mnt/w",
+      "key": "\u001b[s\u001b[63C\u001b[31m│\u001b[u│     \t",
+      "keyColor": "red",
+      "format": "\u001b[3D   {size-percentage-bar}",
+    },
+    {
+      "type": "custom",
+      "format": "\u001b[31m└──────────────────────────────────────────────────────────────┘",
+    },
+    // "break",
+    // {
+    //   "type": "custom",
+    //   "format": "\u001b[35m┌──────────────────────Uptime / Age / DT───────────────────────┐",
+    // },
+    // {
+    //   "type": "command",
+    //   "key": "\u001b[s\u001b[63C\u001b[35m│\u001b[u├󰃭 \u001b[1mOS Age  \u001b[22m",
+    //   "keyColor": "magenta",
+    //   "text": "birth_install=$(stat -c %W /); current=$(date +%s); time_progression=$((current - birth_install)); days_difference=$((time_progression / 86400)); echo $days_difference days",
+    // },
+    // {
+    //   "type": "uptime",
+    //   "key": "\u001b[s\u001b[63C\u001b[35m│\u001b[u├󰅐 \u001b[1mUptime  \u001b[22m",
+    //   "keyColor": "magenta",
+    // },
+    // {
+    //   "type": "datetime",
+    //   "key": "\u001b[s\u001b[63C\u001b[35m│\u001b[u├󰥔 \u001b[1mDateTime\u001b[22m",
+    //   "keyColor": "magenta",
+    // },
+    // {
+    //   "type": "custom",
+    //   "format": "\u001b[35m└──────────────────────────────────────────────────────────────┘",
+    // },
+  ],
+}
