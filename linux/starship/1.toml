@@ -25,19 +25,19 @@ error_symbol = "[ ](bold fg:9)"
 
 # Disable the package module, hiding it from the prompt completely
 [package]
-format =  "[](bold fg:9)[$symbol$version](bg:9 fg:235)[](bold fg:9)"
+format =  "[](bold fg:12)[$symbol$version](bg:12 fg:235)[](bold fg:12)"
 disabled = false
 
 [username]
-style_user = "bold bg:33 fg:235"
+style_user = "bold bg:13 fg:235"
 style_root = "red bold"
-format = "[](bold fg:33)[$user]($style)"
+format = "[](bold fg:13)[$user]($style)"
 disabled = false
 show_always = true
 
 [hostname]
 ssh_only = false
-format =  "[•$hostname](bg:33 bold fg:235)[](bold fg:33)"
+format =  "[•$hostname](bg:13 bold fg:235)[](bold fg:13)"
 trim_at = ".companyname.com"
 disabled = false
 
