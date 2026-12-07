@@ -43,8 +43,12 @@ format = "[](bold fg:129)[$symbol$output]($style)[](bold fg:129)"
 
 [os]
 format = "[](bold fg:14)[$symbol]($style)[](bold fg:14)"
-style = "fg:235"
+style = "fg:27"
 disabled = false
+
+[os.symbols]
+Arch = " 󰣇 "
+CachyOS = "  "
 
 [hostname]
 ssh_only = false
