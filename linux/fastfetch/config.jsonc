@@ -28,11 +28,6 @@
   },
   "modules": [
     {
-      "type": "colors",
-      "paddingLeft": 48,
-      "symbol": "circle",
-    },
-    {
       "type": "custom",
       "format": "\u001b[32m┌───────────────────────────Hardware───────────────────────────┐",
       "keyColor": "green",
@@ -200,6 +195,11 @@
     {
       "type": "custom",
       "format": "\u001b[31m└──────────────────────────────────────────────────────────────┘",
+    },
+    {
+      "type": "colors",
+      "paddingLeft": 24,
+      "symbol": "circle",
     },
     // "break",
     // {
