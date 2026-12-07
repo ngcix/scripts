@@ -16,13 +16,13 @@
     "color": { "keys": "95", "separator": "90" },
     "percent": { "type": 3, "green": 60, "yellow": 85 },
     "bar": {
-      "width": 36,
-      "char": { "elapsed": "\uee04", "total": "\uee01" },
+      "width": 40,
+      "char": { "elapsed": "", "total": "" },
       "border": {
-        "left": "\uee00", // đầu trái rỗng
-        "leftElapsed": "\uee03", // đầu trái đầy
-        "right": "\uee02", // đầu phải rỗng
-        "rightElapsed": "\uee05", // đầu phải đầy
+        "left": "",
+        "leftElapsed": "",
+        "right": "",
+        "rightElapsed": "",
       },
     },
   },
