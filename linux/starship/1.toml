@@ -29,9 +29,9 @@ format =  "[](bold fg:79)[$symbol$version](bg:79 fg:235)[](bold fg:79)"
 disabled = false
 
 [username]
-style_user = "bold bg:225 fg:235"
+style_user = "bold bg:75 fg:235"
 style_root = "red bold"
-format = "[](bold fg:225)[$user]($style)"
+format = "[](bold fg:75)[$user]($style)"
 disabled = false
 show_always = true
 
@@ -48,7 +48,7 @@ disabled = false
 
 [hostname]
 ssh_only = false
-format =  "[•$hostname](bg:225 bold fg:235)[](bold fg:225)"
+format =  "[•$hostname](bg:75 bold fg:235)[](bold fg:75)"
 trim_at = ".companyname.com"
 disabled = false
 
@@ -97,10 +97,10 @@ time_format = "%T"
 [directory]
 home_symbol = " "
 read_only = "  "
-style = "bg:84 fg:235"
+style = "bg:228 fg:235"
 truncation_length = 2
 truncation_symbol = ".../"
-format = '[](bold fg:84)[󰉋 → $path]($style)[](bold fg:84)'
+format = '[](bold fg:228)[󰉋 → $path]($style)[](bold fg:228)'
 
 
 [directory.substitutions]
@@ -115,4 +115,4 @@ format = '[](bold fg:84)[󰉋 → $path]($style)[](bold fg:84)'
 [cmd_duration]
 min_time = 0
 show_milliseconds = true
-format = '[](bold fg:228)[󰪢 $duration](bold bg:228 fg:235)[](bold fg:228)'
+format = '[](bold fg:84)[󰪢 $duration](bold bg:84 fg:235)[](bold fg:84)'
