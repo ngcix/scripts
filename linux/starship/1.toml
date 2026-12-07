@@ -38,8 +38,8 @@ show_always = true
 [custom.ssh]
 when = 'test -n "$SSH_CONNECTION"'
 symbol = ""
-style = "bold bg:75"
-format = "[](bold fg:75)[$symbol$output]($style)[](bold fg:75)"
+style = "bold bg:129"
+format = "[](bold fg:129)[$symbol$output]($style)[](bold fg:129)"
 
 [os]
 format = "[](bold fg:14)[$symbol]($style)[](bold fg:14)"
