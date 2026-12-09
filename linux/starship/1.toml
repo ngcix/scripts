@@ -43,7 +43,7 @@ format = "[](bold fg:99)[$symbol$output]($style)[](bold fg:99)"
 
 [os]
 format = "[](bold fg:14)[$symbol]($style)[](bold fg:14)"
-style = "fg:27"
+style = "fg:33"
 disabled = false
 
 [os.symbols]
