@@ -31,7 +31,7 @@ disabled = false
 [username]
 style_user = "bold bg:75 fg:235"
 style_root = "red bold"
-format = "[](bold fg:75)[$user]($style)"
+format = "[](bold fg:75)[ $user]($style)"
 disabled = false
 show_always = true
 
@@ -43,7 +43,7 @@ format = "[](bold fg:99)[$symbol$output]($style)[](bold fg:99)"
 
 [os]
 format = "[](bold fg:14)[$symbol]($style)[](bold fg:14)"
-style = "fg:33"
+style = "fg:6"
 disabled = false
 
 [os.symbols]
