@@ -2,5 +2,5 @@
 
 ### What inside?
 - Setup multiple things for development
-- Commands that I needs for remark
+- Commands that I need for remark
 - Config files
