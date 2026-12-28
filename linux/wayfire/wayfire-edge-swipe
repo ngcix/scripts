@@ -5,6 +5,8 @@
   Thả tay khi đã tách -> đóng cửa sổ đang focus (F20, binding close_top_view).
 - Mép dưới: tương tự; thả tay -> tổng quan cửa sổ (F21, binding scale).
 Overlay layer-shell trong suốt, vùng input rỗng nên chạm vẫn xuống app bên dưới.
+4 dải mỏng (STRIP px) sát mép luôn hiện và NUỐT input: chạm bắt đầu ở mép không tới app
+(vd. Brave fullscreen bị kéo ra cửa sổ). Vị trí ngón vẫn đọc từ evdev.
 Đọc thụ động evdev (không grab). Tự chờ thiết bị và kết nối lại khi Artemis ngắt/nối.
 Log: ~/.local/state/wayfire-edge-swipe.log (stdout).
 """
@@ -29,6 +31,7 @@ EDGE = 0.03      # vùng bắt đầu, tỉ lệ kích thước màn hình
 EDGE_BOTTOM = 0.05  # mép dưới rộng hơn chút (vùng cảm ứng tablet)
 DETACH = 0.08    # kéo bao xa (tỉ lệ kích thước theo trục vuông góc mép) thì icon tách mép
 RADIUS = 30      # bán kính icon (px)
+STRIP = 8        # độ dày dải chặn input ở mỗi mép (px logic); 0 = tắt
 
 KEY = os.path.expanduser("~/.local/bin/wayfire-key")
 ACTIONS = {
@@ -123,6 +126,38 @@ class Overlay(Gtk.Window):
             cr.set_source_rgba(0.92, 0.92, 0.92, 0.85)   # xám nhạt: còn dính mép
         cr.arc(cx, cy, RADIUS, 0, 2 * 3.141592653589793)
         cr.fill()
+        return False
+
+
+class EdgeStrip(Gtk.Window):
+    """Dải trong suốt sát một mép, nhận (và bỏ) mọi chạm/click bắt đầu ở mép."""
+
+    def __init__(self, edge):
+        super().__init__(type=Gtk.WindowType.TOPLEVEL)
+        self.set_decorated(False)
+        GtkLayerShell.init_for_window(self)
+        GtkLayerShell.set_namespace(self, "edge-swipe-strip")
+        GtkLayerShell.set_layer(self, GtkLayerShell.Layer.OVERLAY)
+        GtkLayerShell.set_keyboard_mode(self, GtkLayerShell.KeyboardMode.NONE)
+        GtkLayerShell.set_exclusive_zone(self, -1)  # không đẩy cửa sổ khác
+        E = GtkLayerShell.Edge
+        horizontal = edge in (E.TOP, E.BOTTOM)
+        GtkLayerShell.set_anchor(self, edge, True)
+        for side in ((E.LEFT, E.RIGHT) if horizontal else (E.TOP, E.BOTTOM)):
+            GtkLayerShell.set_anchor(self, side, True)
+        if horizontal:
+            self.set_size_request(-1, STRIP)
+        else:
+            self.set_size_request(STRIP, -1)
+        visual = self.get_screen().get_rgba_visual()
+        if visual is not None:
+            self.set_visual(visual)
+        self.set_app_paintable(True)
+        self.connect("draw", self.on_draw)
+
+    def on_draw(self, _widget, cr):
+        cr.set_operator(cairo.OPERATOR_CLEAR)
+        cr.paint()
         return False
 
 
@@ -267,6 +302,14 @@ def main():
 
     global overlay
     overlay = Overlay()
+    global strips
+    strips = []
+    if STRIP > 0:
+        E = GtkLayerShell.Edge
+        for edge in (E.LEFT, E.RIGHT, E.TOP, E.BOTTOM):
+            w = EdgeStrip(edge)
+            w.show_all()
+            strips.append(w)
     # KHÔNG show_all() ở đây: overlay chỉ hiện khi đang vuốt mép (set_state).
     # Hiện sẵn lúc autostart (Artemis chưa nối) sẽ chặn click/chạm toàn màn hình.
     threading.Thread(target=reader, daemon=True).start()
