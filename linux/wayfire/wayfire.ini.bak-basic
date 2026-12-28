@@ -1,0 +1,83 @@
+# Wayfire config cơ bản cho streaming qua Apollo/Artemis
+# Deploy: scp wayfire.ini arch:~/.config/wayfire.ini  (Super+R để reload)
+
+# Input ────────────────────────────────────────────────────────────────────────
+[input]
+# xkb_layout = us
+# (touch/multi-touch cho Artemis sẽ cấu hình ở bước sau)
+
+# Output ───────────────────────────────────────────────────────────────────────
+# Lấy tên output bằng: wlr-randr (hoặc ls /sys/class/drm/*/status)
+# Đang thấy: eDP-1 (laptop), DP-1, HDMI-A-1
+# [output:eDP-1]
+# mode = 1920x1080@60000
+# position = 0,0
+# scale = 1.000000
+
+# Core ─────────────────────────────────────────────────────────────────────────
+[core]
+plugins = \
+  alpha \
+  animate \
+  autostart \
+  command \
+  cube \
+  decoration \
+  expo \
+  fast-switcher \
+  fisheye \
+  foreign-toplevel \
+  grid \
+  gtk-shell \
+  idle \
+  invert \
+  move \
+  oswitch \
+  place \
+  resize \
+  session-lock \
+  shortcuts-inhibit \
+  switcher \
+  vswitch \
+  wayfire-shell \
+  window-rules \
+  wm-actions \
+  wobbly \
+  wrot \
+  zoom
+
+close_top_view = <super> KEY_Q | <alt> KEY_F4
+
+vwidth = 3
+vheight = 3
+
+preferred_decoration_mode = client
+
+# Không tắt màn hình/khóa khi đang stream (DPMS off làm KMS capture ra khung đen)
+[idle]
+screensaver_timeout = -1
+dpms_timeout = -1
+
+# Mouse/keyboard bindings ──────────────────────────────────────────────────────
+[move]
+activate = <super> BTN_LEFT
+
+[resize]
+activate = <super> BTN_RIGHT
+
+[zoom]
+modifier = <super>
+
+[alpha]
+modifier = <super> <alt>
+
+[wrot]
+activate = <super> <ctrl> BTN_RIGHT
+
+[fisheye]
+toggle = <super> <ctrl> KEY_F
+
+# Autostart ────────────────────────────────────────────────────────────────────
+# Apollo chạy qua systemd user service (apollo.service), không cần autostart ở đây.
+[autostart]
+# (để trống)

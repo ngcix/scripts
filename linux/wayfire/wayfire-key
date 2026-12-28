@@ -1,0 +1,6 @@
+#!/bin/sh
+# Gửi một phím F20-F24 tới wayfire-keys (xem wayfire-keys). Không chặn quá 1 giây.
+# Dùng: wayfire-key F20
+FIFO="$HOME/.local/state/wayfire-keys.fifo"
+[ -p "$FIFO" ] || { echo "wayfire-keys chưa chạy" >&2; exit 1; }
+timeout 1 sh -c "printf '%s\n' \"$1\" > \"$FIFO\""

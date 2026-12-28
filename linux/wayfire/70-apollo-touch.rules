@@ -1,0 +1,4 @@
+# Cho user đang đăng nhập đọc cảm ứng ảo của Apollo (Artemis) -> wayfire-gestures / wayfire-edge-swipe
+# Tên file phải < 73 để uaccess có hiệu lực.
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="Touch passthrough", TAG+="uaccess", MODE="0660"
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{name}=="libvirtualhid Touchscreen", TAG+="uaccess", MODE="0660"

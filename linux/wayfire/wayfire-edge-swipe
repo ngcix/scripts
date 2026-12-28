@@ -1,0 +1,258 @@
+#!/usr/bin/python3
+"""Vuốt 1 ngón từ mép màn hình (cảm ứng ảo Apollo) với chỉ báo kiểu Android.
+
+- Mép trái/phải: icon tròn dính mép; kéo đủ xa thì icon tách khỏi mép và đi theo ngón.
+  Thả tay khi đã tách -> đóng cửa sổ đang focus (F20, binding close_top_view).
+- Mép dưới: tương tự; thả tay -> tổng quan cửa sổ (F21, binding scale).
+Overlay layer-shell trong suốt, vùng input rỗng nên chạm vẫn xuống app bên dưới.
+Đọc thụ động evdev (không grab). Tự chờ thiết bị và kết nối lại khi Artemis ngắt/nối.
+Log: ~/.local/state/wayfire-edge-swipe.log (stdout).
+"""
+import os
+import subprocess
+import sys
+import threading
+import time
+
+import cairo
+import evdev
+from evdev import ecodes as e
+
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+gi.require_version("GtkLayerShell", "0.1")
+from gi.repository import Gdk, GLib, Gtk, GtkLayerShell  # noqa: E402
+
+NAMES = {"Touch passthrough", "libvirtualhid Touchscreen"}
+EDGE = 0.03      # vùng bắt đầu, tỉ lệ kích thước màn hình
+EDGE_BOTTOM = 0.05  # mép dưới rộng hơn chút (vùng cảm ứng tablet)
+DETACH = 0.08    # kéo bao xa (tỉ lệ kích thước theo trục vuông góc mép) thì icon tách mép
+RADIUS = 30      # bán kính icon (px)
+
+KEY = os.path.expanduser("~/.local/bin/wayfire-key")
+ACTIONS = {
+    "left": [KEY, "F20"],    # close_top_view
+    "right": [KEY, "F20"],
+    "bottom": [KEY, "F21"],  # scale toggle_all (tổng quan tất cả workspace)
+    "top": ["sh", "-c", "pkill -x nwg-drawer || nwg-drawer -term alacritty"],  # app list
+}
+
+# Trạng thái chia sẻ giữa thread đọc evdev và GTK
+STATE = {"visible": False, "mode": None, "x": 0.0, "y": 0.0,
+         "frac": 0.0, "armed": False, "W": 1920, "H": 1080}
+
+
+def log(msg):
+    print(time.strftime("%H:%M:%S"), msg, flush=True)
+
+
+class Overlay(Gtk.Window):
+    def __init__(self):
+        super().__init__(type=Gtk.WindowType.TOPLEVEL)
+        self.set_decorated(False)
+        GtkLayerShell.init_for_window(self)
+        GtkLayerShell.set_layer(self, GtkLayerShell.Layer.OVERLAY)
+        for edge in (GtkLayerShell.Edge.LEFT, GtkLayerShell.Edge.RIGHT,
+                     GtkLayerShell.Edge.TOP, GtkLayerShell.Edge.BOTTOM):
+            GtkLayerShell.set_anchor(self, edge, True)
+        GtkLayerShell.set_keyboard_mode(self, GtkLayerShell.KeyboardMode.NONE)
+
+        visual = self.get_screen().get_rgba_visual()
+        if visual is not None:
+            self.set_visual(visual)
+        self.set_app_paintable(True)
+        self.connect("realize", self.on_realize)
+        self.connect("draw", self.on_draw)
+
+    def on_realize(self, _widget):
+        # Vùng input rỗng: overlay không chặn chạm, touch đi xuống app bên dưới
+        self.get_window().input_shape_combine_region(cairo.Region(), 0, 0)
+
+    def on_draw(self, _widget, cr):
+        cr.set_operator(cairo.OPERATOR_CLEAR)
+        cr.paint()
+        cr.set_operator(cairo.OPERATOR_OVER)
+        st = STATE
+        if not st["visible"] or st["mode"] is None:
+            return False
+
+        W, H = self.get_allocated_width(), self.get_allocated_height()
+        if W <= 1 or H <= 1:
+            return False
+        px, py = st["x"] * W, st["y"] * H
+        mode, frac, armed = st["mode"], st["frac"], st["armed"]
+        attach = 0.4 * RADIUS  # phần icon nằm ngoài mép khi còn dính
+
+        if armed:
+            # đã tách khỏi mép: icon đi theo ngón tay
+            cx, cy = px, py
+        elif mode == "left":
+            cx, cy = -attach + attach * frac, py
+        elif mode == "right":
+            cx, cy = W + attach - attach * frac, py
+        elif mode == "top":
+            cx, cy = px, -attach + attach * frac
+        else:  # bottom
+            cx, cy = px, H + attach - attach * frac
+
+        if armed:
+            cr.set_source_rgba(0.24, 0.68, 0.93, 0.95)   # xanh: sẽ kích hoạt khi thả
+        else:
+            cr.set_source_rgba(0.92, 0.92, 0.92, 0.85)   # xám nhạt: còn dính mép
+        cr.arc(cx, cy, RADIUS, 0, 2 * 3.141592653589793)
+        cr.fill()
+        return False
+
+
+def set_state(kw):
+    STATE.update(kw)
+    if STATE["visible"]:
+        overlay.show_all()   # chỉ hiện khi đang vuốt mép; ẩn để không chặn chạm
+        overlay.queue_draw()
+    else:
+        overlay.hide()
+    return False  # GLib.idle_add: chạy một lần
+
+
+def publish(**kw):
+    GLib.idle_add(set_state, kw)
+
+
+def find_device():
+    for path in evdev.list_devices():
+        try:
+            d = evdev.InputDevice(path)
+        except OSError as err:
+            log(f"không mở được {path}: {err}")
+            continue
+        if d.name in NAMES:
+            log(f"dùng {path} ({d.name})")
+            return d
+    return None
+
+
+def fire(mode):
+    log(f"kích hoạt {mode} -> {' '.join(ACTIONS[mode])}")
+    subprocess.Popen(ACTIONS[mode])
+
+
+def run(dev):
+    ax = dev.absinfo(e.ABS_MT_POSITION_X)
+    ay = dev.absinfo(e.ABS_MT_POSITION_Y)
+    W, H = STATE["W"], STATE["H"]
+
+    fingers = set()
+    slot = 0
+    cur = [None, None]
+    start = None        # (x, y) normalized lúc chạm đầu
+    mode = None         # left/right/bottom
+    ignored = False     # lần chạm này không bắt đầu ở mép (hoặc nhiều ngón)
+    armed = False       # trạng thái kích hoạt lần cuối đã báo
+
+    for ev in dev.read_loop():
+        if ev.type == e.EV_ABS:
+            if ev.code == e.ABS_MT_SLOT:
+                slot = ev.value
+            elif ev.code == e.ABS_MT_TRACKING_ID:
+                if ev.value >= 0:
+                    fingers.add(slot)
+                else:
+                    fingers.discard(slot)
+            elif ev.code == e.ABS_MT_POSITION_X:
+                cur[0] = (ev.value - ax.min) / (ax.max - ax.min)
+            elif ev.code == e.ABS_MT_POSITION_Y:
+                cur[1] = (ev.value - ay.min) / (ay.max - ay.min)
+            continue
+        if not (ev.type == e.EV_SYN and ev.code == e.SYN_REPORT):
+            continue
+
+        if not fingers:  # nhấc hết ngón
+            if mode is not None:
+                if armed:
+                    fire(mode)
+                publish(visible=False, armed=False, mode=None)
+            mode, start, ignored, armed = None, None, False, False
+            cur = [None, None]
+            continue
+
+        if None in cur:
+            continue
+        if len(fingers) > 1:  # nhiều ngón: hủy, không kích hoạt
+            if mode is not None:
+                publish(visible=False, armed=False, mode=None)
+            mode, ignored, armed = None, True, False
+            continue
+        if ignored:
+            continue
+
+        x, y = cur
+        if mode is None:
+            if x <= EDGE:
+                mode, start = "left", (x, y)
+            elif x >= 1 - EDGE:
+                mode, start = "right", (x, y)
+            elif y <= EDGE:
+                mode, start = "top", (x, y)
+            elif y >= 1 - EDGE_BOTTOM:
+                mode, start = "bottom", (x, y)
+            else:
+                ignored = True
+                continue
+            log(f"chạm mép {mode} tại ({x:.2f},{y:.2f})")
+
+        sx, sy = start
+        dx_px = (x - sx) * W
+        dy_px = (y - sy) * H
+        if mode == "left":
+            inward, perp, thr = dx_px, abs(dy_px), DETACH * W
+        elif mode == "right":
+            inward, perp, thr = -dx_px, abs(dy_px), DETACH * W
+        elif mode == "top":
+            inward, perp, thr = dy_px, abs(dx_px), DETACH * H
+        else:
+            inward, perp, thr = -dy_px, abs(dx_px), DETACH * H
+
+        valid = inward > 0 and perp < inward
+        now_armed = valid and inward >= thr
+        if valid:
+            publish(visible=True, mode=mode, x=x, y=y,
+                    frac=min(inward / thr, 1.0), armed=now_armed)
+        else:
+            publish(visible=False, armed=False, mode=mode, x=x, y=y)
+        armed = now_armed
+
+
+def reader():
+    while True:
+        dev = find_device()
+        if dev is None:
+            time.sleep(2)
+            continue
+        try:
+            run(dev)
+        except OSError:
+            pass  # thiết bị biến mất (Artemis ngắt) -> chờ và thử lại
+        publish(visible=False, armed=False, mode=None)
+        time.sleep(2)
+
+
+def main():
+    display = Gdk.Display.get_default()
+    mon = display.get_primary_monitor() or display.get_monitor(0)
+    geo = mon.get_geometry()
+    STATE["W"], STATE["H"] = geo.width, geo.height
+    log(f"màn hình {geo.width}x{geo.height}")
+
+    global overlay
+    overlay = Overlay()
+    overlay.show_all()
+    threading.Thread(target=reader, daemon=True).start()
+    Gtk.main()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(0)
