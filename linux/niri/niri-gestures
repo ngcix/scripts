@@ -1,0 +1,24 @@
+#!/bin/bash
+# Cử chỉ cảm ứng (Artemis/Sunshine touchscreen) -> niri actions
+name="libvirtualhid Touchscreen"
+for i in {1..60}; do
+  dev=$(awk -v n="\"$name\"" '/^N:/{f=index($0,n)} f&&/^H:/{match($0,/event[0-9]+/);print "/dev/input/" substr($0,RSTART,RLENGTH);exit}' /proc/bus/input/devices)
+  [ -n "$dev" ] && [ -r "$dev" ] && break
+  sleep 2
+done
+[ -r "$dev" ] || { echo "không đọc được $name ($dev)" >&2; exit 1; }
+A="niri msg action"
+pkill -x lisgd
+exec lisgd -d "$dev" \
+  -g "3,RL,*,*,R,$A focus-column-right" \
+  -g "3,LR,*,*,R,$A focus-column-left" \
+  -g "3,DU,*,*,R,$A focus-workspace-down" \
+  -g "3,UD,*,*,R,$A focus-workspace-up" \
+  -g "4,DU,*,*,R,$A toggle-overview" \
+  -g "4,UD,*,*,R,$A close-window" \
+  -g "4,RL,*,*,R,$A move-column-right" \
+  -g "4,LR,*,*,R,$A move-column-left" \
+  -g "1,DU,B,*,R,pkill nwg-drawer || nwg-drawer -fm nautilus -term alacritty" \
+  -g "2,UD,T,*,R,$A maximize-column" \
+  -g "2,RL,R,*,R,$A switch-preset-column-width" \
+  -g "2,LR,L,*,R,$A fullscreen-window"
