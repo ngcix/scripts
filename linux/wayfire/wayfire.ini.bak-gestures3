@@ -1,0 +1,127 @@
+# Wayfire config: streaming qua Apollo/Artemis + cảm ứng cử chỉ
+# Deploy: scp wayfire.ini arch:~/.config/wayfire.ini  (Super+R để reload)
+# Bản trước: wayfire.ini.bak-basic | Mặc định của hệ thống: wayfire.default.ini
+# Ghi chú cử chỉ: wayfire.md
+
+# Input ────────────────────────────────────────────────────────────────────────
+[input]
+# xkb_layout = us
+
+# Output ───────────────────────────────────────────────────────────────────────
+# Lấy tên output bằng: ls /sys/class/drm/*/status  (đang thấy eDP-1, DP-1, HDMI-A-1)
+# [output:eDP-1]
+# mode = 1920x1080@60000
+# position = 0,0
+# scale = 1.000000
+
+# Core ─────────────────────────────────────────────────────────────────────────
+[core]
+plugins = \
+  alpha \
+  animate \
+  autostart \
+  command \
+  cube \
+  decoration \
+  expo \
+  extra-gestures \
+  fast-switcher \
+  fisheye \
+  foreign-toplevel \
+  grid \
+  gtk-shell \
+  idle \
+  invert \
+  move \
+  oswitch \
+  place \
+  resize \
+  scale \
+  session-lock \
+  shortcuts-inhibit \
+  switcher \
+  vswipe \
+  vswitch \
+  wayfire-shell \
+  window-rules \
+  wm-actions \
+  wobbly \
+  wrot \
+  zoom
+
+close_top_view = <super> KEY_Q | <alt> KEY_F4 | KEY_F20
+
+# Workspace 1 hàng ngang (như các trang màn hình điện thoại)
+vwidth = 4
+vheight = 1
+
+preferred_decoration_mode = client
+
+# Cử chỉ cảm ứng gốc của Wayfire ───────────────────────────────────────────────
+# 4 ngón vuốt ngang: chuyển workspace (vswipe)
+# 3 ngón giữ rồi kéo: di chuyển cửa sổ (extra-gestures, mặc định)
+# Cử chỉ 1 ngón ở mép màn hình nằm trong wayfire-edge-swipe
+
+# Chuyển workspace nhanh gấp đôi mặc định (300ms)
+[vswitch]
+duration = 150
+
+# Mở/đóng cửa sổ nhanh gấp đôi mặc định (400ms)
+[animate]
+duration = 200ms
+
+[vswipe]
+enable_vertical = false
+
+# Không tắt màn hình/khóa khi đang stream (DPMS off làm KMS capture ra khung đen)
+[idle]
+screensaver_timeout = -1
+dpms_timeout = -1
+
+# Phím tắt ─────────────────────────────────────────────────────────────────────
+[command]
+binding_terminal = <super> KEY_ENTER
+command_terminal = alacritty
+
+binding_launcher = <super> KEY_D | KEY_F22
+command_launcher = sh -c 'pkill -x nwg-drawer || nwg-drawer -term alacritty'
+
+# Phím F20-F24 không modifier: cử chỉ (wayfire-edge-swipe) gửi qua wayfire-key -> wayfire-keys
+# (bàn phím uinput ảo). wtype không kích hoạt được binding của Wayfire.
+[scale]
+# Animation nhanh gấp đôi mặc định (750ms)
+duration = 375ms
+# Super+P: cửa sổ của workspace hiện tại
+toggle = <super> KEY_P
+# F21 (vuốt 1 ngón từ mép dưới lên) / Super+Shift+P: cửa sổ của tất cả workspace
+toggle_all = <super> <shift> KEY_P | KEY_F21
+
+[wm-actions]
+toggle_maximize = <super> KEY_M
+toggle_fullscreen = <super> KEY_F | KEY_F23
+
+[move]
+activate = <super> BTN_LEFT
+
+[resize]
+activate = <super> BTN_RIGHT
+
+[zoom]
+modifier = <super>
+
+[alpha]
+modifier = <super> <alt>
+
+[wrot]
+activate = <super> <ctrl> BTN_RIGHT
+
+[fisheye]
+toggle = <super> <ctrl> KEY_F
+
+# Autostart ────────────────────────────────────────────────────────────────────
+# Apollo chạy qua systemd user service (apollo.service), không cần autostart ở đây.
+# Hai script tự chờ thiết bị cảm ứng ảo của Apollo xuất hiện (khi Artemis kết nối).
+[autostart]
+wallpaper = /home/nc/.local/bin/wayfire-wallpaper
+wayfire_keys = /home/nc/.local/bin/wayfire-keys
+touch_edge_swipe = /home/nc/.local/bin/wayfire-edge-swipe

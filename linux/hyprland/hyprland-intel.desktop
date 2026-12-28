@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Hyprland (Intel)
+Comment=Hyprland chạy trên GPU Intel, cấu hình cảm ứng cho Apollo/Artemis
+Exec=/usr/local/bin/hyprland-session
+Type=Application
+DesktopNames=Hyprland

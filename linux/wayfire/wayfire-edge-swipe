@@ -32,11 +32,15 @@ RADIUS = 30      # bán kính icon (px)
 
 KEY = os.path.expanduser("~/.local/bin/wayfire-key")
 ACTIONS = {
-    "left": [KEY, "F20"],    # close_top_view
+    "left": [KEY, "F20"],      # nửa dưới mép trái/phải: close_top_view
     "right": [KEY, "F20"],
-    "bottom": [KEY, "F21"],  # scale toggle_all (tổng quan tất cả workspace)
-    "top": ["sh", "-c", "pkill -x nwg-drawer || nwg-drawer -term alacritty"],  # app list
+    "left_up": [KEY, "F24"],   # nửa trên mép trái/phải: scale gồm cả cửa sổ thu nhỏ
+    "right_up": [KEY, "F24"],
+    "bottom": [KEY, "F21"],    # expo (lưới workspace)
+    "top": ["nwg-drawer"],     # app list (instance thường trú chạy từ autostart)
 }
+CLOSE_MODES = {"left", "right"}
+SPLIT = 0.5  # y < SPLIT: nửa trên
 
 # Trạng thái chia sẻ giữa thread đọc evdev và GTK
 STATE = {"visible": False, "mode": None, "x": 0.0, "y": 0.0,
@@ -87,14 +91,31 @@ class Overlay(Gtk.Window):
         if armed:
             # đã tách khỏi mép: icon đi theo ngón tay
             cx, cy = px, py
-        elif mode == "left":
+        elif mode in ("left", "left_up"):
             cx, cy = -attach + attach * frac, py
-        elif mode == "right":
+        elif mode in ("right", "right_up"):
             cx, cy = W + attach - attach * frac, py
         elif mode == "top":
             cx, cy = px, -attach + attach * frac
         else:  # bottom
             cx, cy = px, H + attach - attach * frac
+
+        if mode in CLOSE_MODES:
+            # đóng app: tròn đỏ nhạt, dấu X trong suốt (đục rỗng)
+            cr.set_source_rgba(1.0, 0.55, 0.55, 0.95 if armed else 0.6)
+            cr.arc(cx, cy, RADIUS, 0, 2 * 3.141592653589793)
+            cr.fill()
+            arm = 0.45 * RADIUS
+            cr.set_operator(cairo.OPERATOR_CLEAR)
+            cr.set_line_width(4)
+            cr.set_line_cap(cairo.LINE_CAP_ROUND)
+            cr.move_to(cx - arm, cy - arm)
+            cr.line_to(cx + arm, cy + arm)
+            cr.move_to(cx + arm, cy - arm)
+            cr.line_to(cx - arm, cy + arm)
+            cr.stroke()
+            cr.set_operator(cairo.OPERATOR_OVER)
+            return False
 
         if armed:
             cr.set_source_rgba(0.24, 0.68, 0.93, 0.95)   # xanh: sẽ kích hoạt khi thả
@@ -189,9 +210,9 @@ def run(dev):
         x, y = cur
         if mode is None:
             if x <= EDGE:
-                mode, start = "left", (x, y)
+                mode, start = ("left_up" if y < SPLIT else "left"), (x, y)
             elif x >= 1 - EDGE:
-                mode, start = "right", (x, y)
+                mode, start = ("right_up" if y < SPLIT else "right"), (x, y)
             elif y <= EDGE:
                 mode, start = "top", (x, y)
             elif y >= 1 - EDGE_BOTTOM:
@@ -204,9 +225,9 @@ def run(dev):
         sx, sy = start
         dx_px = (x - sx) * W
         dy_px = (y - sy) * H
-        if mode == "left":
+        if mode in ("left", "left_up"):
             inward, perp, thr = dx_px, abs(dy_px), DETACH * W
-        elif mode == "right":
+        elif mode in ("right", "right_up"):
             inward, perp, thr = -dx_px, abs(dy_px), DETACH * W
         elif mode == "top":
             inward, perp, thr = dy_px, abs(dx_px), DETACH * H
@@ -246,7 +267,8 @@ def main():
 
     global overlay
     overlay = Overlay()
-    overlay.show_all()
+    # KHÔNG show_all() ở đây: overlay chỉ hiện khi đang vuốt mép (set_state).
+    # Hiện sẵn lúc autostart (Artemis chưa nối) sẽ chặn click/chạm toàn màn hình.
     threading.Thread(target=reader, daemon=True).start()
     Gtk.main()
 

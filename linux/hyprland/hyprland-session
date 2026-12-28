@@ -1,0 +1,15 @@
+#!/bin/sh
+# Khởi động Hyprland trên GPU Intel (UHD 630) làm GPU chính, NVIDIA MX110 để yên.
+# Đường dẫn by-path cố định theo PCI, còn cardN có thể đổi số sau mỗi lần boot,
+# và AQ_DRM_DEVICES dùng ":" làm dấu phân cách nên phải đổi ra /dev/dri/cardN.
+INTEL=/dev/dri/by-path/pci-0000:00:02.0-card
+if [ -e "$INTEL" ]; then
+    AQ_DRM_DEVICES=$(readlink -f "$INTEL")
+    export AQ_DRM_DEVICES
+fi
+export XDG_CURRENT_DESKTOP=Hyprland XDG_SESSION_DESKTOP=Hyprland
+
+if command -v start-hyprland >/dev/null 2>&1; then
+    exec start-hyprland "$@"
+fi
+exec Hyprland "$@"

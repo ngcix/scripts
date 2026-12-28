@@ -32,6 +32,7 @@ Phần không tự động:
 | `wayfire.ini.bak-basic` | — | config streaming cơ bản, chưa có cử chỉ |
 | `wayfire.ini.bak-gestures1` | — | có cử chỉ, workspace 3×3, tổng quan 1 workspace |
 | `wayfire.ini.bak-gestures2` | — | có tổng quan tất cả workspace, 4×1, animation mặc định |
+| `wayfire.ini.bak-gestures3` | — | 4×1, mép dưới mở scale (cửa sổ tất cả workspace) |
 | `wayfire-edge-swipe.bak-evdev` | — | bản vuốt cạnh cũ không có chỉ báo |
 | `wayfire-gestures.bak-lisgd` | — | bản cử chỉ 2 ngón bằng lisgd (đã bỏ) |
 
@@ -55,9 +56,10 @@ getfacl /dev/input/event22 | grep $USER     # phải có user:<tên>:rw-
 |---|---|---|
 | 4 | vuốt ngang | chuyển workspace (vswipe, 4 workspace 1 hàng) |
 | 3 | giữ 750ms rồi kéo | di chuyển cửa sổ (extra-gestures, có sẵn Wayfire) |
-| 1 | từ mép trên xuống | app list dạng lưới (nwg-drawer) |
-| 1 | từ mép dưới lên | tổng quan cửa sổ của tất cả workspace (F21 → scale `toggle_all`) |
-| 1 | từ mép trái/phải vào trong | đóng cửa sổ đang focus (F20 → close_top_view) |
+| 1 | từ mép trên xuống | app list dạng lưới (nwg-drawer thường trú, autostart `-r`) |
+| 1 | từ mép dưới lên | tổng quan lưới workspace 3×3 (F21 → `expo`): chạm ô để chuyển, kéo cửa sổ sang ô khác |
+| 1 | nửa DƯỚI mép trái/phải vào trong | đóng cửa sổ đang focus (F20 → close_top_view), icon tròn đỏ dấu X |
+| 1 | nửa TRÊN mép trái/phải vào trong | cửa sổ tất cả workspace, gồm cả cửa sổ thu nhỏ (F24 → scale `toggle_all`, `include_minimized`); chạm để hiện lại |
 
 Cử chỉ 1 ngón ở mép có chỉ báo kiểu Android: icon xám dính mép, kéo đủ xa thì tách và đổi màu xanh, thả tay mới kích hoạt. Overlay chỉ hiện khi đang vuốt mép nên không chặn chạm thường.
 Các cử chỉ 2 ngón (lisgd) đã bỏ; `wayfire-gestures.bak-lisgd` là bản cũ.
@@ -67,7 +69,7 @@ Maximize: `Super+M`. Fullscreen: `Super+F`. (không còn cử chỉ)
 
 Cử chỉ 1 ngón ở mép có chỉ báo kiểu Android: icon xám dính mép, kéo đủ xa thì tách và đổi màu xanh, thả tay mới kích hoạt.
 
-Phím tắt trên máy thật: `Super+Enter` mở alacritty, `Super+D` mở/đóng launcher lưới, `Super+P` tổng quan workspace hiện tại, `Super+Shift+P` tổng quan tất cả workspace.
+Phím tắt trên máy thật: `Super+Enter` mở alacritty, `Super+D` mở/đóng launcher lưới, `Super+P` tổng quan workspace hiện tại, `Super+Shift+P` cửa sổ của tất cả workspace, `Super+E` lưới workspace (expo).
 
 ## Launcher
 Dùng `nwg-drawer` (dạng lưới, có thể chạm). Lý do không chọn wofi/fuzzel: chúng nhẹ hơn nhưng dạng danh sách, không phải lưới.
@@ -81,6 +83,6 @@ Dùng `nwg-drawer` (dạng lưới, có thể chạm). Lý do không chọn wofi
 - Đổi hình nền: `wayfire-wallpaper` (ngẫu nhiên) hoặc `wayfire-wallpaper ~/Wallpapers/ảnh.jpg`.
 - Alt+Tab (switcher) có animation nhưng cần giữ Alt, cử chỉ không giữ phím được nên dùng scale (Super+P) cho màn hình tổng quan.
 - Tên action wm-actions đã đối chiếu với binary plugin (`toggle_maximize`, `toggle_fullscreen`).
-- Phím F20 (đóng), F21 (tổng quan), F22 (launcher), F23 (fullscreen) được gửi bằng `wayfire-key` tới daemon `wayfire-keys` (bàn phím uinput ảo). `wtype` không kích hoạt được binding của Wayfire, dù gõ chữ bình thường.
+- Phím F20 (đóng), F21 (expo), F22 (launcher), F23 (fullscreen) được gửi bằng `wayfire-key` tới daemon `wayfire-keys` (bàn phím uinput ảo). `wtype` không kích hoạt được binding của Wayfire, dù gõ chữ bình thường.
 - Login shell là fish: heredoc không dùng được trực tiếp, viết file rồi scp hoặc chạy bằng `bash`.
 - Khôi phục config cơ bản: `cp wayfire.ini.bak-basic wayfire.ini` rồi scp lên arch và Super+R.
