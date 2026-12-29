@@ -51,10 +51,26 @@ getfacl /dev/input/event22 | grep $USER     # phải có user:<tên>:rw-
 - Không restart Wayfire qua ssh vì có thể làm mất session.
 - Script autostart tự chờ thiết bị cảm ứng và tự chạy lại khi Artemis ngắt/kết nối lại. Log: `~/.local/state/wayfire-*.log`.
 
-## Bảng cử chỉ
+## Cử chỉ trên desktop trống
+
+Lớp GTK `BOTTOM` nằm dưới cửa sổ ứng dụng. Cử chỉ bắt đầu trên vùng trống ngoài dải mép và kích hoạt khi nhấc tay.
+
+| Thao tác | Hành động |
+|---|---|
+| Chạm đúp | Ẩn hoặc khôi phục cửa sổ (F17, show desktop) |
+| Chạm nhanh đồng thời hai ngón | Mở Alacritty |
+| Vuốt lên | Tổng quan workspace (F21) |
+| Vuốt xuống | Mở nwg-drawer |
+| Vuốt trái / phải | Sang workspace bên phải / trái (F19 / F18) |
+| Giữ ít nhất 600 ms rồi thả | Xem cửa sổ mọi workspace, kể cả cửa sổ thu nhỏ (F24) |
+
+Khi nâng cấp, cập nhật cả `wayfire.ini`, `wayfire-keys`, `wayfire-edge-swipe` và `wayfire-wallpaper`. Khởi động lại hai script cử chỉ và drawer để nhận phím mới và nút đóng.
+
+## Cử chỉ cạnh và cử chỉ gốc
+
 | Ngón | Cử chỉ | Hành động |
 |---|---|---|
-| 4 | vuốt ngang | chuyển workspace (vswipe, 4 workspace 1 hàng) |
+| 4 | vuốt ngang | chuyển workspace (vswipe, lưới 3×3) |
 | 3 | giữ 750ms rồi kéo | di chuyển cửa sổ (extra-gestures, có sẵn Wayfire) |
 | 1 | từ mép trên xuống | app list dạng lưới (nwg-drawer thường trú, autostart `-r`) |
 | 1 | từ mép dưới lên | tổng quan lưới workspace 3×3 (F21 → `expo`): chạm ô để chuyển, kéo cửa sổ sang ô khác |
@@ -64,7 +80,7 @@ getfacl /dev/input/event22 | grep $USER     # phải có user:<tên>:rw-
 Cử chỉ 1 ngón ở mép có chỉ báo kiểu Android: icon xám dính mép, kéo đủ xa thì tách và đổi màu xanh, thả tay mới kích hoạt. Overlay chỉ hiện khi đang vuốt mép nên không chặn chạm thường.
 Các cử chỉ 2 ngón (lisgd) đã bỏ; `wayfire-gestures.bak-lisgd` là bản cũ.
 
-Workspace: 4 workspace trên 1 hàng (`vwidth = 4`, `vheight = 1`), chuyển bằng `Super+Alt+←/→` hoặc vuốt 4 ngón ngang. Bản 3×3 cũ: `wayfire.ini.bak-gestures1`.
+Workspace: lưới 3×3, chuyển bằng `Super+Alt+←/→` hoặc vuốt 4 ngón ngang. Bản 3×3 cũ: `wayfire.ini.bak-gestures1`.
 Maximize: `Super+M`. Fullscreen: `Super+F`. (không còn cử chỉ)
 
 Cử chỉ 1 ngón ở mép có chỉ báo kiểu Android: icon xám dính mép, kéo đủ xa thì tách và đổi màu xanh, thả tay mới kích hoạt.
@@ -77,11 +93,11 @@ Khi đăng nhập hoặc đổi nền bằng `wayfire-wallpaper`, ImageMagick t�
 Khi nâng cấp thủ công, cài `imagemagick`, cập nhật script và CSS cùng lúc, bỏ dòng `drawer = nwg-drawer -r -term alacritty` khỏi `[autostart]`. Script sẽ tự chạy drawer sau khi tạo ảnh.
 
 Dùng `nwg-drawer` (dạng lưới, có thể chạm). Lý do không chọn wofi/fuzzel: chúng nhẹ hơn nhưng dạng danh sách, không phải lưới.
-Đóng: Esc, chạm chỗ trống, mở một app, hoặc vuốt 2 ngón lên từ mép dưới lần nữa.
+Đóng: Esc, chạm chỗ trống, mở một app, chạm nút đóng bên phải hoặc vuốt từ mép trên xuống lần nữa.
 
 ## Lưu ý
 - Wayfire `extra-gestures` dùng 3 ngón, nên `wayfire-gestures` không khai báo 3 ngón để tránh xung đột.
-- Cả hai script chỉ đọc thụ động, không chặn touch: app dưới ngón tay vẫn nhận cú vuốt.
+- Bốn dải 8 px chặn chạm sát mép. Ngoài dải này, evdev đọc thụ động nên ứng dụng vẫn có thể nhận cú vuốt.
 - Chỉnh vùng cạnh và độ dài vuốt trong `wayfire-edge-swipe` (`EDGE`, `EDGE_BOTTOM`, `DETACH` = 0.08).
 - Animation nhanh gấp đôi mặc định: scale 375ms, vswitch 150ms, animate 200ms (`[scale]`, `[vswitch]`, `[animate]` trong wayfire.ini).
 - Đổi hình nền: `wayfire-wallpaper` (ngẫu nhiên) hoặc `wayfire-wallpaper ~/Wallpapers/ảnh.jpg`.

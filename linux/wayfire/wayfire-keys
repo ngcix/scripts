@@ -3,9 +3,9 @@
 
 wtype gửi phím qua virtual-keyboard của Wayland, Wayfire không xử lý binding từ đường đó.
 Thiết bị uinput là bàn phím thật ở tầng kernel (giống Keyboard passthrough của Apollo),
-nên binding F20-F24 trong wayfire.ini hoạt động.
+nên binding F17-F24 trong wayfire.ini hoạt động.
 
-Đọc tên phím (F20..F24) từ FIFO ~/.local/state/wayfire-keys.fifo, mỗi dòng một phím.
+Đọc tên phím (F17..F24) từ FIFO ~/.local/state/wayfire-keys.fifo, mỗi dòng một phím.
 Gửi bằng helper: ~/.local/bin/wayfire-key F20
 Cần quyền /dev/uinput (ACL của nc đã có sẵn trên arch).
 """
@@ -16,11 +16,14 @@ from evdev import UInput, ecodes as e
 
 FIFO = os.path.join(os.path.expanduser("~"), ".local/state/wayfire-keys.fifo")
 KEYS = {
+    "F17": e.KEY_F17,  # show desktop
+    "F18": e.KEY_F18,  # workspace trái
+    "F19": e.KEY_F19,  # workspace phải
     "F20": e.KEY_F20,  # close_top_view
-    "F21": e.KEY_F21,  # scale toggle (tổng quan)
+    "F21": e.KEY_F21,  # expo
     "F22": e.KEY_F22,  # launcher
     "F23": e.KEY_F23,  # fullscreen
-    "F24": e.KEY_F24,  # dự phòng
+    "F24": e.KEY_F24,  # scale toggle_all
 }
 
 

@@ -5,7 +5,7 @@
 #   wayfire-wallpaper ảnh.jpg    dùng ảnh chỉ định
 # Chạy lại sẽ thay swaybg và nạp lại nền tĩnh của nwg-drawer.
 DIR="$HOME/Wallpapers"
-drawer_cmd='nwg-drawer -r -term alacritty'
+drawer_cmd='nwg-drawer -r -term alacritty -closebtn right'
 
 if [ -n "$1" ]; then
   img="$1"
@@ -14,7 +14,7 @@ else
 fi
 # GTK đọc ảnh khi nạp CSS. Khởi động drawer sau khi ghi xong ảnh.
 start_drawer() {
-  nwg-drawer -r -term alacritty &
+  nwg-drawer -r -term alacritty -closebtn right &
 }
 
 if [ ! -f "$img" ]; then
