@@ -9,7 +9,7 @@ STAMP=$(date +%Y%m%d-%H%M%S)
 backup() { if [ -e "$1" ]; then cp -a "$1" "$1.bak-$STAMP"; echo "  backup: $1.bak-$STAMP"; fi; }
 
 echo "== 1. Gói (pacman, repo extra)"
-sudo pacman -S --needed wayfire alacritty nwg-drawer swaybg \
+sudo pacman -S --needed wayfire alacritty nwg-drawer swaybg imagemagick \
   python-evdev python-gobject python-cairo gtk3 gtk-layer-shell
 
 echo "== 2. Config"

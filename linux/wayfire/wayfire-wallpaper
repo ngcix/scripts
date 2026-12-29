@@ -3,16 +3,45 @@
 # Dùng:
 #   wayfire-wallpaper            chọn ngẫu nhiên một ảnh trong ~/Wallpapers
 #   wayfire-wallpaper ảnh.jpg    dùng ảnh chỉ định
-# Chạy lại lúc nào cũng được: tự tắt swaybg cũ.
+# Chạy lại sẽ thay swaybg và nạp lại nền tĩnh của nwg-drawer.
 DIR="$HOME/Wallpapers"
+drawer_cmd='nwg-drawer -r -term alacritty'
 
 if [ -n "$1" ]; then
   img="$1"
 else
   img=$(find "$DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | shuf -n1)
 fi
-[ -f "$img" ] || { echo "không tìm thấy ảnh trong $DIR" >&2; exit 1; }
+# GTK đọc ảnh khi nạp CSS. Khởi động drawer sau khi ghi xong ảnh.
+start_drawer() {
+  nwg-drawer -r -term alacritty &
+}
+
+if [ ! -f "$img" ]; then
+  echo "không tìm thấy ảnh trong $DIR" >&2
+  pgrep -u "$(id -u)" -fx "$drawer_cmd" >/dev/null || start_drawer
+  exit 1
+fi
 command -v swaybg >/dev/null || { echo "chưa cài swaybg: sudo pacman -S swaybg" >&2; exit 1; }
 
-pkill -x swaybg
+# Giữ tỉ lệ gốc để CSS cover và swaybg fill cắt cùng một vùng.
+cache="$HOME/.cache/wayfire"
+make_blur() {
+  mkdir -p "$cache" || return 1
+  tmp=$(mktemp "$cache/blur.XXXXXX") || return 1
+  if magick -define jpeg:size=1280x1280 "${img}[0]" -thumbnail '640x640>' \
+      -blur 0x6 -quality 90 "jpg:$tmp" &&
+      mv -f "$tmp" "$cache/wallpaper-blur.jpg"; then
+    return 0
+  fi
+  rm -f "$tmp"
+  return 1
+}
+
+make_blur || echo "Không tạo được nền mờ cho drawer" >&2
+if pkill -u "$(id -u)" -fx "$drawer_cmd"; then
+  timeout 2 pidwait -u "$(id -u)" -fx "$drawer_cmd"
+fi
+start_drawer
+pkill -u "$(id -u)" -x swaybg
 exec swaybg -m fill -i "$img"

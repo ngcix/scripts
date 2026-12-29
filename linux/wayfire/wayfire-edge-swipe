@@ -8,8 +8,10 @@ Overlay layer-shell trong suốt, vùng input rỗng nên chạm vẫn xuống a
 4 dải mỏng (STRIP px) sát mép luôn hiện và NUỐT input: chạm bắt đầu ở mép không tới app
 (vd. Brave fullscreen bị kéo ra cửa sổ). Vị trí ngón vẫn đọc từ evdev.
 Đọc thụ động evdev (không grab). Tự chờ thiết bị và kết nối lại khi Artemis ngắt/nối.
-Log: ~/.local/state/wayfire-edge-swipe.log (stdout).
+Log: ~/.local/state/wayfire-edge-swipe.log.
 """
+import logging
+from logging.handlers import RotatingFileHandler
 import os
 import subprocess
 import sys
@@ -51,7 +53,7 @@ STATE = {"visible": False, "mode": None, "x": 0.0, "y": 0.0,
 
 
 def log(msg):
-    print(time.strftime("%H:%M:%S"), msg, flush=True)
+    logging.info(msg)
 
 
 class Overlay(Gtk.Window):
@@ -89,19 +91,21 @@ class Overlay(Gtk.Window):
             return False
         px, py = st["x"] * W, st["y"] * H
         mode, frac, armed = st["mode"], st["frac"], st["armed"]
-        attach = 0.4 * RADIUS  # phần icon nằm ngoài mép khi còn dính
+        # Phần đường kính lộ ra tăng từ 5% đến 85% theo quãng vuốt.
+        visible = 0.05 + 0.80 * frac
+        inset = (2 * visible - 1) * RADIUS  # tâm tính từ mép, dương vào trong
 
         if armed:
             # đã tách khỏi mép: icon đi theo ngón tay
             cx, cy = px, py
         elif mode in ("left", "left_up"):
-            cx, cy = -attach + attach * frac, py
+            cx, cy = inset, py
         elif mode in ("right", "right_up"):
-            cx, cy = W + attach - attach * frac, py
+            cx, cy = W - inset, py
         elif mode == "top":
-            cx, cy = px, -attach + attach * frac
+            cx, cy = px, inset
         else:  # bottom
-            cx, cy = px, H + attach - attach * frac
+            cx, cy = px, H - inset
 
         if mode in CLOSE_MODES:
             # đóng app: tròn đỏ nhạt, dấu X trong suốt (đục rỗng)
@@ -199,14 +203,22 @@ def run(dev):
     W, H = STATE["W"], STATE["H"]
 
     fingers = set()
-    slot = 0
-    cur = [None, None]
+    # Kernel bỏ qua ABS_MT_SLOT và tọa độ nếu giá trị không đổi.
+    slot = dev.absinfo(e.ABS_MT_SLOT).value
+    positions = {}
+    released = False
     start = None        # (x, y) normalized lúc chạm đầu
     mode = None         # left/right/bottom
-    ignored = False     # lần chạm này không bắt đầu ở mép (hoặc nhiều ngón)
+    ignored = e.BTN_TOUCH in dev.active_keys()  # mở thiết bị giữa cử chỉ
     armed = False       # trạng thái kích hoạt lần cuối đã báo
 
     for ev in dev.read_loop():
+        if ev.type == e.EV_SYN and ev.code == e.SYN_DROPPED:
+            log("Mất sự kiện cảm ứng, mở lại thiết bị")
+            return
+        if ev.type == e.EV_KEY and ev.code == e.BTN_TOUCH:
+            released = ev.value == 0
+            continue
         if ev.type == e.EV_ABS:
             if ev.code == e.ABS_MT_SLOT:
                 slot = ev.value
@@ -216,24 +228,27 @@ def run(dev):
                 else:
                     fingers.discard(slot)
             elif ev.code == e.ABS_MT_POSITION_X:
-                cur[0] = (ev.value - ax.min) / (ax.max - ax.min)
+                positions.setdefault(slot, [None, None])[0] = (ev.value - ax.min) / (ax.max - ax.min)
             elif ev.code == e.ABS_MT_POSITION_Y:
-                cur[1] = (ev.value - ay.min) / (ay.max - ay.min)
+                positions.setdefault(slot, [None, None])[1] = (ev.value - ay.min) / (ay.max - ay.min)
             continue
         if not (ev.type == e.EV_SYN and ev.code == e.SYN_REPORT):
             continue
 
+        # BTN_TOUCH=0 kết thúc toàn bộ lượt chạm, kể cả khi sót slot.
+        if released and fingers:
+            log(f"Hủy cử chỉ, xóa slot còn sót {fingers}")
+            fingers.clear()
+            armed = False
+        released = False
         if not fingers:  # nhấc hết ngón
             if mode is not None:
                 if armed:
                     fire(mode)
                 publish(visible=False, armed=False, mode=None)
             mode, start, ignored, armed = None, None, False, False
-            cur = [None, None]
             continue
 
-        if None in cur:
-            continue
         if len(fingers) > 1:  # nhiều ngón: hủy, không kích hoạt
             if mode is not None:
                 publish(visible=False, armed=False, mode=None)
@@ -242,7 +257,9 @@ def run(dev):
         if ignored:
             continue
 
-        x, y = cur
+        x, y = positions.get(next(iter(fingers)), (None, None))
+        if x is None or y is None:
+            continue
         if mode is None:
             if x <= EDGE:
                 mode, start = ("left_up" if y < SPLIT else "left"), (x, y)
@@ -287,13 +304,19 @@ def reader():
             continue
         try:
             run(dev)
-        except OSError:
-            pass  # thiết bị biến mất (Artemis ngắt) -> chờ và thử lại
+        except OSError as err:
+            log(f"Ngắt đọc thiết bị: {err}")
+        finally:
+            dev.close()
         publish(visible=False, armed=False, mode=None)
         time.sleep(2)
 
 
 def main():
+    path = os.path.expanduser("~/.local/state/wayfire-edge-swipe.log")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s",
+                        handlers=[RotatingFileHandler(path, maxBytes=512000, backupCount=1)])
     display = Gdk.Display.get_default()
     mon = display.get_primary_monitor() or display.get_monitor(0)
     geo = mon.get_geometry()

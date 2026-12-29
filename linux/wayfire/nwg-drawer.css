@@ -1,5 +1,10 @@
 window {
-    background-color: rgba(36, 47, 79, 0.95);
+    background-color: #242424;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.60), rgba(0, 0, 0, 0.60)),
+                      url("../../.cache/wayfire/wallpaper-blur.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
     color: #eeeeee
 }
 

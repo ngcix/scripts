@@ -24,7 +24,7 @@ Phần không tự động:
 | `wayfire-edge-swipe` | `~/.local/bin/` | python GTK: vuốt mép 1 ngón, icon chỉ báo kiểu Android (autostart) |
 | `wayfire-keys` | `~/.local/bin/` | daemon bàn phím uinput ảo, phát F20–F24 cho binding (autostart) |
 | `wayfire-key` | `~/.local/bin/` | helper gửi một phím tới `wayfire-keys` |
-| `wayfire-wallpaper` | `~/.local/bin/` | hình nền bằng swaybg, ảnh ngẫu nhiên trong `~/Wallpapers` (autostart) |
+| `wayfire-wallpaper` | `~/.local/bin/` | đặt ảnh bằng swaybg, tạo nền mờ tĩnh và khởi động nwg-drawer (autostart) |
 | `70-apollo-touch.rules` | `/etc/udev/rules.d/` | cấp quyền đọc cảm ứng ảo (sudo) |
 | `alacritty.toml` | `~/.config/alacritty/` | config terminal |
 | `nwg-drawer.css` | `~/.config/nwg-drawer/drawer.css` | giao diện app list |
@@ -72,6 +72,10 @@ Cử chỉ 1 ngón ở mép có chỉ báo kiểu Android: icon xám dính mép,
 Phím tắt trên máy thật: `Super+Enter` mở alacritty, `Super+D` mở/đóng launcher lưới, `Super+P` tổng quan workspace hiện tại, `Super+Shift+P` cửa sổ của tất cả workspace, `Super+E` lưới workspace (expo).
 
 ## Launcher
+Khi đăng nhập hoặc đổi nền bằng `wayfire-wallpaper`, ImageMagick tạo lại `~/.cache/wayfire/wallpaper-blur.jpg` (cạnh dài tối đa 640 px, blur 0x12). Drawer đọc ảnh này khi khởi động, phóng đầy màn hình và phủ đen 38% trong `nwg-drawer.css`. Có thể dùng chung ảnh cho bảng điều khiển. Để màu khớp, căn ảnh theo toàn màn hình rồi lấy phần nằm dưới bảng.
+
+Khi nâng cấp thủ công, cài `imagemagick`, cập nhật script và CSS cùng lúc, bỏ dòng `drawer = nwg-drawer -r -term alacritty` khỏi `[autostart]`. Script sẽ tự chạy drawer sau khi tạo ảnh.
+
 Dùng `nwg-drawer` (dạng lưới, có thể chạm). Lý do không chọn wofi/fuzzel: chúng nhẹ hơn nhưng dạng danh sách, không phải lưới.
 Đóng: Esc, chạm chỗ trống, mở một app, hoặc vuốt 2 ngón lên từ mép dưới lần nữa.
 
