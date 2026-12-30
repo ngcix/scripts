@@ -35,22 +35,25 @@ EDGE_BOTTOM = 0.05  # mép dưới rộng hơn chút (vùng cảm ứng tablet)
 DETACH = 0.08    # kéo bao xa (tỉ lệ kích thước theo trục vuông góc mép) thì icon tách mép
 RADIUS = 30      # bán kính icon (px)
 STRIP = 8        # độ dày dải chặn input ở mỗi mép (px logic); 0 = tắt
+HOLD_TIME = 0.300
 
 KEY = os.path.expanduser("~/.local/bin/wayfire-key")
 ACTIONS = {
-    "left": [KEY, "F20"],      # nửa dưới mép trái/phải: close_top_view
-    "right": [KEY, "F20"],
-    "left_up": [KEY, "F24"],   # nửa trên mép trái/phải: scale gồm cả cửa sổ thu nhỏ
-    "right_up": [KEY, "F24"],
-    "bottom": [KEY, "F21"],    # expo (lưới workspace)
-    "desktop": [KEY, "F17"],
-    "prev": [KEY, "F18"],
-    "next": [KEY, "F19"],
-    "terminal": ["alacritty"],
-    "overview": [KEY, "F21"],
-    "windows": [KEY, "F24"],
-    "drawer": ["nwg-drawer", "-closebtn", "right"],
-    "top": ["nwg-drawer", "-closebtn", "right"],     # app list (instance thường trú chạy từ autostart)
+    "workspace_up":     [KEY, "F15"], # Chuyển workspace lên trên
+    "workspace_down":   [KEY, "F16"], # Chuyển workspace xuống dưới
+    "desktop":          [KEY, "F17"],
+    "prev":             [KEY, "F18"],
+    "next":             [KEY, "F19"],
+    "left":             [KEY, "F20"], # nửa dưới mép trái/phải: close_top_view
+    "right":            [KEY, "F20"],
+    "bottom":           [KEY, "F21"], # expo (lưới workspace)
+    "overview":         [KEY, "F21"],
+    "left_up":          [KEY, "F24"], # nửa trên mép trái/phải: scale gồm cả cửa sổ thu nhỏ
+    "right_up":         [KEY, "F24"],
+    "windows":          [KEY, "F24"],
+    "terminal":         ["alacritty"],
+    "drawer":           ["nwg-drawer", "-closebtn", "right"],
+    "top":              ["nwg-drawer", "-closebtn", "right"], # app list (instance thường trú chạy từ autostart)
 }
 CLOSE_MODES = {"left", "right"}
 SPLIT = 0.5  # y < SPLIT: nửa trên
@@ -153,7 +156,8 @@ class Desktop(FullLayer):
         elif abs(dx) >= 0.08 * unit and abs(dx) > 1.3 * abs(dy):
             fire("next" if dx < 0 else "prev")
         elif abs(dy) >= 0.08 * unit and abs(dy) > 1.3 * abs(dx):
-            fire("overview" if dy < 0 else "drawer")
+            # Vuốt lên (dy < 0) -> chuyển xuống dưới; Vuốt xuống (dy > 0) -> chuyển lên trên
+            fire("workspace_down" if dy < 0 else "workspace_up")
         return True
 
 
@@ -296,13 +300,22 @@ def run(dev):
     positions = {}
     released = False
     start = None        # (x, y) normalized lúc chạm đầu
-    mode = None         # left/right/bottom
-    ignored = e.BTN_TOUCH in dev.active_keys()  # mở thiết bị giữa cử chỉ
-    armed = False       # trạng thái kích hoạt lần cuối đã báo
+    start_time = 0.0     # Thêm biến theo dõi mốc thời gian bắt đầu chạm
+    mode = None         
+    ignored = e.BTN_TOUCH in dev.active_keys()  
+    armed = False       
+    hold_timer = None   # Timer để tự động mở overview khi giữ đủ 400ms
+    triggered = False   # Đánh dấu đã tự động kích hoạt overview hay chưa
+
+    def cancel_timer():
+        nonlocal hold_timer
+        if hold_timer is not None:
+            hold_timer.cancel()
+            hold_timer = None
 
     for ev in dev.read_loop():
         if ev.type == e.EV_SYN and ev.code == e.SYN_DROPPED:
-            log("Mất sự kiện cảm ứng, mở lại thiết bị")
+            log("Mới sự kiện cảm ứng, mở lại thiết bị")
             return
         if ev.type == e.EV_KEY and ev.code == e.BTN_TOUCH:
             released = ev.value == 0
@@ -329,18 +342,24 @@ def run(dev):
             fingers.clear()
             armed = False
         released = False
-        if not fingers:  # nhấc hết ngón
+        
+        if not fingers:  # Khi nhấc hết ngón tay lên
+            cancel_timer()
             if mode is not None:
-                if armed:
-                    fire(mode)
+                if armed and not triggered:
+                    if mode == "bottom":
+                        fire("drawer")   # Nhả tay nhanh trước 400ms -> Mở App Drawer
+                    else:
+                        fire(mode)
                 publish(visible=False, armed=False, mode=None)
-            mode, start, ignored, armed = None, None, False, False
+            mode, start, ignored, armed, triggered = None, None, False, False, False
             continue
 
-        if len(fingers) > 1:  # nhiều ngón: hủy, không kích hoạt
+        if len(fingers) > 1:  
+            cancel_timer()
             if mode is not None:
                 publish(visible=False, armed=False, mode=None)
-            mode, ignored, armed = None, True, False
+            mode, ignored, armed, triggered = None, True, False, False
             continue
         if ignored:
             continue
@@ -348,6 +367,7 @@ def run(dev):
         x, y = positions.get(next(iter(fingers)), (None, None))
         if x is None or y is None:
             continue
+            
         if mode is None:
             if x <= EDGE:
                 mode, start = ("left_up" if y < SPLIT else "left"), (x, y)
@@ -357,6 +377,7 @@ def run(dev):
                 mode, start = "top", (x, y)
             elif y >= 1 - EDGE_BOTTOM:
                 mode, start = "bottom", (x, y)
+                start_time = time.time()  # Ghi nhận thời gian bắt đầu vuốt từ mép dưới
             else:
                 ignored = True
                 continue
@@ -379,8 +400,25 @@ def run(dev):
         if valid:
             publish(visible=True, mode=mode, x=x, y=y,
                     frac=min(inward / thr, 1.0), armed=now_armed)
+            # Nếu đang vuốt mép dưới, đã kéo đủ cự ly (now_armed) và chưa triggered:
+            if mode == "bottom" and now_armed and not triggered and hold_timer is None:
+                elapsed = time.time() - start_time
+                delay = max(0.0, HOLD_TIME - elapsed)
+                def on_hold_timeout():
+                    nonlocal triggered
+                    triggered = True
+                    fire("overview")
+                    publish(visible=False, armed=False, mode=None)
+                hold_timer = threading.Timer(delay, on_hold_timeout)
+                hold_timer.start()
         else:
+            cancel_timer()
             publish(visible=False, armed=False, mode=mode, x=x, y=y)
+            
+        # Nếu mất trạng thái armed (co tay về), hủy timer
+        if not now_armed:
+            cancel_timer()
+            
         armed = now_armed
 
 
